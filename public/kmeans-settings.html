@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengaturan K-Means</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: #f8fafc;
+    }
+    .glass-card {
+      background: rgba(255,255,255,0.9);
+      backdrop-filter: blur(10px);
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+    }
+    .input {
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+    }
+    .input:focus {
+      background: white;
+      border-color: #3b82f6;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+    }
+    .admin-gradient {
+      background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    }
+    .accent-gradient {
+      background: linear-gradient(135deg, #0284c7 0%, #3b82f6 100%);
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="flex min-h-screen">
+
+  <!-- SIDEBAR -->
+  <aside class="w-72 bg-white border-r p-6 space-y-8">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 admin-gradient rounded-xl flex items-center justify-center">
+        <i class="fas fa-user-shield text-white"></i>
+      </div>
+      <div>
+        <h1 class="font-bold">Admin Panel</h1>
+        <p class="text-xs text-slate-400 uppercase">Control Center</p>
+      </div>
+    </div>
+
+    <nav class="space-y-2">
+      <a href="/admin.html" class="flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-blue-50 rounded-xl">
+        <i class="fas fa-database"></i> Manajemen Data
+      </a>
+
+      <!-- ACTIVE -->
+      <a href="/kmeans-settings.html" class="flex items-center gap-3 px-4 py-3 bg-blue-600 text-white rounded-xl font-bold">
+        <i class="fas fa-cogs"></i> Pengaturan K-Means
+      </a>
+    </nav>
+
+     <div class="pt-10 border-t border-slate-100">
+        <button id="logoutBtn" class="w-full flex items-center justify-center gap-2 py-3 border border-red-100 text-red-600 rounded-xl text-sm font-bold hover:bg-red-50 transition">
+          <i class="fas fa-sign-out-alt"></i> Keluar Sistem
+        </button>
+      </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="flex-1 p-8 space-y-8">
+
+    <!-- HEADER -->
+    <div>
+      <h2 class="text-2xl font-extrabold text-slate-800">Pengaturan K-Means</h2>
+      <p class="text-sm text-slate-500">Kelola parameter algoritma clustering</p>
+    </div>
+
+    <!-- CONFIG -->
+    <div class="glass-card p-6 rounded-2xl">
+      <h3 class="font-bold mb-4">Konfigurasi Model</h3>
+
+      <form id="configForm" class="space-y-4">
+        <div>
+          <label class="text-xs font-bold text-slate-400">JUMLAH CLUSTER (K)</label>
+          <input type="number" id="k" min="2" max="10"
+            class="w-full input px-4 py-3 rounded-xl mt-1">
+        </div>
+
+        <div>
+          <label class="text-xs font-bold text-slate-400">MAX ITERASI</label>
+          <input type="number" id="max_iter" min="10" max="500"
+            class="w-full input px-4 py-3 rounded-xl mt-1">
+        </div>
+
+        <button class="w-full accent-gradient text-white py-3 rounded-xl font-bold">
+          Simpan Pengaturan
+        </button>
+      </form>
+    </div>
+
+    <!-- ACTION -->
+    <div class="grid md:grid-cols-2 gap-6">
+      <button id="retrainBtn"
+        class="glass-card p-6 rounded-2xl text-center hover:scale-105 transition">
+        <i class="fas fa-sync text-green-500 text-2xl mb-2"></i>
+        <p class="font-bold">Retrain Model</p>
+      </button>
+
+      <button id="loadCentroidBtn"
+        class="glass-card p-6 rounded-2xl text-center hover:scale-105 transition">
+        <i class="fas fa-chart-bar text-blue-500 text-2xl mb-2"></i>
+        <p class="font-bold">Lihat Centroid</p>
+      </button>
+    </div>
+
+    <!-- CENTROID -->
+    <div id="centroidBox" class="glass-card p-6 rounded-2xl hidden">
+      <h3 class="font-bold mb-4">Centroid</h3>
+      <div id="centroidContent" class="space-y-3 text-sm"></div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  // SESSION
+  async function checkSession() {
+    const res = await fetch('/api/check-session');
+    const data = await res.json();
+    if (!data.loggedIn || data.user.role !== 'admin') {
+      window.location = '/login.html';
+    }
+  }
+
+  document.getElementById('logoutBtn').onclick = async () => {
+    await fetch('/api/logout', { method: 'POST' });
+    location.href = '/login.html';
+  };
+
+  // LOAD CONFIG
+  async function loadConfig() {
+    const res = await fetch('/api/kmeans-config');
+    const data = await res.json();
+    document.getElementById('k').value = data.k;
+    document.getElementById('max_iter').value = data.max_iter;
+  }
+
+  // SAVE CONFIG
+  document.getElementById('configForm').onsubmit = async (e) => {
+    e.preventDefault();
+
+    const k = parseInt(kInput.value);
+    const max_iter = parseInt(maxIterInput.value);
+
+    const res = await fetch('/api/kmeans-config', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ k, max_iter })
+    });
+
+    alert(res.ok ? "Berhasil!" : "Gagal!");
+  };
+
+  // RETRAIN
+  document.getElementById('retrainBtn').onclick = async () => {
+    if (!confirm("Retrain sekarang?")) return;
+    await fetch('/api/retrain', { method: 'POST' });
+    alert("Model diperbarui!");
+  };
+
+  // LOAD CENTROID
+  document.getElementById('loadCentroidBtn').onclick = async () => {
+    const res = await fetch('/api/centroids');
+    const data = await res.json();
+
+    const box = document.getElementById('centroidBox');
+    const content = document.getElementById('centroidContent');
+
+    content.innerHTML = data.map(c => {
+      const val = c.centroid_denorm || {};
+      return `
+        <div class="p-3 bg-slate-50 rounded-xl">
+          Cluster ${c.cluster_id}<br>
+          Usia: ${val.age?.toFixed(1) || '-'} |
+          IMT: ${val.bmi?.toFixed(1) || '-'} |
+          Gula: ${val.fasting_glucose?.toFixed(1) || '-'}
+        </div>
+      `;
+    }).join('');
+
+    box.classList.remove('hidden');
+  };
+
+  const kInput = document.getElementById('k');
+  const maxIterInput = document.getElementById('max_iter');
+
+  // INIT
+  (async () => {
+    await checkSession();
+    await loadConfig();
+  })();
+</script>
+
+</body>
+</html>

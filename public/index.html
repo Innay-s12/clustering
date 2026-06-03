@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Klinik Bidan Neti Vebriyani | Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top right, #f0f7ff, #e0ebff);
+      min-height: 100vh;
+      color: #1e293b;
+    }
+    
+    .glass-card {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+
+    .hero-gradient {
+      background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-15px); }
+    }
+    .animate-float-slow { animation: float 6s ease-in-out infinite; }
+
+    .nav-blur {
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(10px);
+    }
+
+    .card-hover {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .card-hover:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 25px -5px rgba(59, 130, 246, 0.1), 0 10px 10px -5px rgba(59, 130, 246, 0.04);
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <nav class="fixed top-0 w-full z-50 nav-blur border-b border-blue-100/50">
+    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+          <i class="fas fa-notes-medical text-white"></i>
+        </div>
+        <span class="font-bold text-blue-900 tracking-tight">Klinik Neti Vebriyani</span>
+      </div>
+      <button id="logoutBtn" class="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-red-600 hover:bg-red-50 rounded-full transition">
+        <span>Keluar</span>
+        <i class="fas fa-sign-out-alt"></i>
+      </button>
+    </div>
+  </nav>
+
+  <main class="pt-28 pb-16 px-6 max-w-7xl mx-auto">
+    
+    <div class="grid lg:grid-cols-2 gap-12 items-center mb-20">
+      <div class="space-y-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-xs font-bold uppercase tracking-wider">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-blue-600"></span>
+          </span>
+          Sistem Pendeteksi Cerdas
+        </div>
+        <h1 class="text-5xl md:text-7xl font-extrabold text-slate-900 leading-[1.1]">
+          Pantau Risiko <br> 
+          <span class="text-blue-600">Gestasional.</span>
+        </h1>
+        <p class="text-lg text-slate-600 max-w-lg leading-relaxed">
+          Menggunakan algoritma <span class="font-bold text-slate-800 italic underline decoration-blue-300">K-Means Clustering</span> untuk memberikan diagnosis dini risiko diabetes pada masa kehamilan Anda.
+        </p>
+        <div class="flex flex-wrap gap-4 pt-4">
+          <a href="/monitoring.html" class="px-8 py-4 hero-gradient text-white rounded-2xl font-bold shadow-lg shadow-blue-200 hover:shadow-blue-300 transition-all flex items-center gap-3">
+            Mulai Monitoring <i class="fas fa-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+      
+      <div class="relative flex justify-center">
+        <div class="absolute inset-0 bg-blue-200 rounded-full blur-[120px] opacity-30 animate-pulse"></div>
+        <div class="relative glass-card p-4 shadow-2xl">
+            <img src="gambar/gambar 3.png" alt="Ibu Hamil" class="w-full max-w-md animate-float-slow drop-shadow-2xl">
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-20">
+      <div class="glass-card p-6 rounded-3xl border-l-4 border-l-blue-500">
+        <p class="text-sm font-medium text-slate-500 mb-1">Akurasi Sistem</p>
+        <h4 class="text-2xl font-bold text-slate-800">Analisis Presisi</h4>
+      </div>
+      <div class="glass-card p-6 rounded-3xl border-l-4 border-l-purple-500">
+        <p class="text-sm font-medium text-slate-500 mb-1">Metode Data</p>
+        <h4 class="text-2xl font-bold text-slate-800">K-Means Cluster</h4>
+      </div>
+      <div class="glass-card p-6 rounded-3xl border-l-4 border-l-emerald-500">
+        <p class="text-sm font-medium text-slate-500 mb-1">Keamanan Data</p>
+        <h4 class="text-2xl font-bold text-slate-800">Privasi Terjamin</h4>
+      </div>
+    </div>
+
+    <!-- ================= INFORMASI SISTEM ================= -->
+<section class="mb-20">
+      <div class="glass-card rounded-[2.5rem] p-8 md:p-10 overflow-hidden relative">
+
+        <div class="absolute top-0 right-0 w-72 h-72 bg-blue-100 rounded-full blur-3xl opacity-30"></div>
+
+        <div class="relative z-10 space-y-8">
+
+          <div class="flex items-center gap-3">
+            <div class="w-14 h-14 hero-gradient rounded-2xl flex items-center justify-center shadow-lg">
+              <i class="fas fa-brain text-white text-2xl"></i>
+            </div>
+
+            <div>
+              <h2 class="text-3xl font-extrabold text-slate-900">
+                Informasi Sistem
+              </h2>
+              <p class="text-slate-500 text-sm">
+                Sistem data mining berbasis algoritma K-Means Clustering
+              </p>
+            </div>
+          </div>
+
+          <div class="grid lg:grid-cols-2 gap-6">
+            
+            <div class="space-y-4">
+              <div class="bg-blue-50 border border-blue-100 rounded-2xl p-5">
+                <h3 class="font-bold text-blue-700 mb-2 flex items-center gap-2">
+                  <i class="fas fa-database"></i>
+                  Tentang Sistem
+                </h3>
+                <p class="text-slate-600 leading-relaxed text-sm">
+                  Sistem ini digunakan untuk membantu proses identifikasi risiko
+                  diabetes gestasional pada ibu hamil menggunakan metode
+                  <span class="font-bold text-blue-600">K-Means Clustering</span>.
+                  Data pasien akan dianalisis berdasarkan parameter medis seperti
+                  usia, indeks massa tubuh (IMT), kadar gula darah puasa,
+                  dan riwayat keluarga diabetes.
+                </p>
+              </div>
+
+              <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-5">
+                <h3 class="font-bold text-emerald-700 mb-2 flex items-center gap-2">
+                  <i class="fas fa-chart-line"></i>
+                  Cara Kerja
+                </h3>
+                <p class="text-slate-600 leading-relaxed text-sm">
+                  Sistem melakukan proses normalisasi data, kemudian membentuk
+                  kelompok risiko menggunakan algoritma clustering.
+                </p>
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div class="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm">
+                <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center mb-4">
+                  <i class="fas fa-users"></i>
+                </div>
+                <h4 class="font-bold text-slate-800 mb-2">Monitoring Pasien & Clustering Otomatis</h4>
+                <p class="text-sm text-slate-500">Memantau data kesehatan pasien secara real-time. Serta pengelompokan risiko dilakukan otomatis oleh sistem</p>
+              </div>
+
+              <div class="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm">
+                <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center mb-4">
+                  <i class="fas fa-sync-alt"></i>
+                </div>
+                <h4 class="font-bold text-slate-800 mb-2">Retrain Model</h4>
+                <p class="text-sm text-slate-500">Model dapat diperbarui sesuai perkembangan data pasien terbaru.</p>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="bg-white rounded-3xl border border-slate-100 p-6 md:p-8 shadow-md space-y-4 pt-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-4 gap-2">
+              <h3 class="font-bold text-lg text-slate-800 flex items-center gap-2">
+                <i class="fas fa-route text-blue-600"></i>
+                Panduan Alur Penggunaan Aplikasi Kesehatan Ibu Hamil
+              </h3>
+              <span class="inline-block px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-xs font-semibold self-start sm:self-auto">Mudah Dipahami</span>
+            </div>
+            
+            <div class="overflow-hidden rounded-2xl bg-slate-50 border border-slate-100 p-2 flex justify-center">
+              <img src="gambar/alur-aplikasi-bidan.png" alt="Alur Aplikasi Kesehatan Ibu Hamil" class="w-full h-auto object-contain rounded-xl shadow-sm transition duration-300">
+            </div>
+            
+            <p class="text-sm text-slate-500 italic text-center">
+              *Penting: Selaku bidan, pastikan Anda menekan tombol <span class="font-bold text-blue-600 underline">"Mulai Monitoring"</span> terlebih dahulu pada halaman dashboard utama untuk berpindah ke halaman pengisian data pasien.
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+
+    <div class="mt-20 p-1 bg-gradient-to-r from-blue-100 via-white to-blue-100 rounded-[3rem]">
+        <div class="glass-card rounded-[2.9rem] p-10 flex flex-col md:flex-row items-center gap-10">
+            <div class="flex-1 space-y-4">
+                <i class="fas fa-quote-left text-4xl text-blue-200"></i>
+                <p class="text-xl italic text-slate-700 leading-relaxed">
+                    "Dan Dia (pula) yang menciptakan manusia dari air, lalu Dia jadikan manusia itu (punya) keturunan dan mushâharah dan adalah Rabbmu Maha Kuasa."
+                </p>
+                <div>
+                    <h5 class="font-bold text-slate-900 text-lg">[al-Furqân/25:54]</h5>
+                </div>
+            </div>
+        </div>
+    </div>
+
+  </main>
+
+  <footer class="py-12 border-t border-slate-200 text-center text-slate-400 text-sm">
+    <p>&copy; 2026 Klinik Bidan Neti Vebriyani.</p>
+  </footer>
+
+  <script>
+    // Cek session saat halaman dimuat
+    async function checkSession() {
+      try {
+        const res = await fetch('/api/check-session');
+        const data = await res.json();
+        if (!data.loggedIn) {
+          // Jika tidak login, redirect ke login tanpa menyimpan history
+          window.location.replace('/login.html');
+        }
+      } catch (err) {
+        window.location.replace('/login.html');
+      }
+    }
+
+    // Fungsi logout
+    async function logout() {
+      try {
+        const response = await fetch('/api/logout', { method: 'POST' });
+        if (response.ok) {
+          window.location.replace('/login.html');
+        } else {
+          window.location.replace('/login.html');
+        }
+      } catch (err) {
+        window.location.replace('/login.html');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Panggil cek session
+      checkSession();
+      // Pasang event listener logout
+      const logoutBtn = document.getElementById('logoutBtn');
+      if (logoutBtn) logoutBtn.addEventListener('click', logout);
+    });
+
+    window.addEventListener("pageshow", function (event) {
+      if (event.persisted) {
+        window.location.reload();
+      }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | Klinik Bidan Neti Vebriyani</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+  <style>
+    body {
+      background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(59, 130, 246, 0.15);
+      box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.1);
+    }
+
+    .input-field {
+      transition: all 0.2s ease;
+    }
+
+    .input-field:focus {
+      transform: scale(1.01);
+    }
+  </style>
+</head>
+
+<body class="flex items-center justify-center min-h-screen p-4">
+
+  <div class="max-w-md w-full glass-card rounded-3xl p-8">
+
+    <!-- HEADER -->
+    <div class="text-center mb-8">
+
+      <div class="w-20 h-20 bg-blue-100 rounded-3xl flex items-center justify-center mx-auto mb-4 shadow-inner">
+        <i class="fas fa-baby-carriage text-4xl text-blue-600"></i>
+      </div>
+
+      <h1 class="text-2xl font-bold text-slate-800">
+        Klinik Bidan Neti Vebriyani
+      </h1>
+
+      <p class="text-slate-500 text-sm mt-2">
+        Sistem Clustering Diabetes Ibu Hamil
+      </p>
+
+    </div>
+
+    <!-- FORM -->
+    <form id="loginForm" class="space-y-5">
+
+      <!-- USERNAME -->
+      <div>
+        <label class="block text-sm font-semibold text-slate-700 mb-2">
+          Username
+        </label>
+
+        <div class="relative">
+          <i class="fas fa-user absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+
+          <input
+            type="text"
+            id="username"
+            placeholder="Masukkan username"
+            required
+            class="input-field w-full pl-11 pr-4 py-3 rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+        </div>
+      </div>
+
+      <!-- PASSWORD -->
+      <div>
+        <label class="block text-sm font-semibold text-slate-700 mb-2">
+          Password
+        </label>
+
+        <div class="relative">
+
+          <i class="fas fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+
+          <input
+            type="password"
+            id="password"
+            placeholder="Masukkan password"
+            required
+            class="input-field w-full pl-11 pr-12 py-3 rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+
+          <button
+            type="button"
+            id="togglePassword"
+            class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-600"
+          >
+            <i class="fas fa-eye"></i>
+          </button>
+
+        </div>
+      </div>
+
+      <!-- BUTTON -->
+      <button
+        type="submit"
+        id="loginBtn"
+        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-2xl transition-all duration-200 shadow-lg shadow-blue-200"
+      >
+        Login
+      </button>
+
+    </form>
+
+    <!-- ERROR -->
+    <div
+      id="errorMessage"
+      class="mt-5 text-red-600 text-sm text-center hidden"
+    ></div>
+
+    <!-- FOOTER -->
+    <div class="mt-8 text-center text-xs text-slate-400">
+      <p>
+        Lupa password?
+        <span class="font-semibold text-slate-500">
+          Hubungi Admin
+        </span>
+      </p>
+    </div>
+
+  </div>
+
+  <script>
+
+    // =========================
+    // TOGGLE PASSWORD
+    // =========================
+    const togglePassword =
+      document.getElementById('togglePassword');
+
+    const passwordInput =
+      document.getElementById('password');
+
+    togglePassword.addEventListener('click', () => {
+
+      const type =
+        passwordInput.getAttribute('type') === 'password'
+        ? 'text'
+        : 'password';
+
+      passwordInput.setAttribute('type', type);
+
+      togglePassword.innerHTML =
+        type === 'password'
+        ? '<i class="fas fa-eye"></i>'
+        : '<i class="fas fa-eye-slash"></i>';
+    });
+
+    // =========================
+    // LOGIN
+    // =========================
+    document.getElementById('loginForm')
+      .addEventListener('submit', async (e) => {
+
+      e.preventDefault();
+
+      const username =
+        document.getElementById('username').value.trim();
+
+      const password =
+        document.getElementById('password').value;
+
+      const errorDiv =
+        document.getElementById('errorMessage');
+
+      const loginBtn =
+        document.getElementById('loginBtn');
+
+      errorDiv.classList.add('hidden');
+
+      loginBtn.disabled = true;
+
+      loginBtn.innerHTML =
+        '<i class="fas fa-spinner fa-spin mr-2"></i>Memproses...';
+
+      try {
+
+        const response = await fetch('/api/login', {
+
+          method: 'POST',
+
+          headers: {
+            'Content-Type': 'application/json'
+          },
+
+          body: JSON.stringify({
+            username,
+            password
+          })
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+
+          // redirect berdasarkan role dari database
+          if (data.role === 'admin') {
+
+            window.location.replace('/admin.html');
+
+          } else {
+
+            window.location.replace('/index.html');
+          }
+
+        } else {
+
+          errorDiv.textContent =
+            data.message || 'Login gagal';
+
+          errorDiv.classList.remove('hidden');
+        }
+
+      } catch (err) {
+
+        console.error(err);
+
+        errorDiv.textContent =
+          'Terjadi kesalahan server';
+
+        errorDiv.classList.remove('hidden');
+
+      } finally {
+
+        loginBtn.disabled = false;
+
+        loginBtn.innerHTML = 'Login';
+      }
+    });
+
+    // =========================
+    // FORCE RELOAD BACK PAGE
+    // =========================
+    window.addEventListener("pageshow", function (event) {
+
+      if (event.persisted) {
+        window.location.reload();
+      }
+
+    });
+
+  </script>
+</body>
+</html>

@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel | Klinik Bidan Neti Vebriyani</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: #f8fafc;
+      color: #1e293b;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+    }
+    .admin-gradient {
+      background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    }
+    .accent-gradient {
+      background: linear-gradient(135deg, #0284c7 0%, #3b82f6 100%);
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      padding: 1rem;
+    }
+    .modal-content {
+      background: white;
+      border-radius: 2rem;
+      width: 100%;
+      max-width: 600px;
+      padding: 2.5rem;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+    .input-field {
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      transition: all 0.2s;
+    }
+    .input-field:focus {
+      background: white;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+      outline: none;
+    }
+    .cluster-badge {
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .badge-1 { background: #11d72f; color: #ffffff; }
+    .badge-2 { background: #ffca37; color: #ffffff; }
+    .badge-3 { background: #dc2626; color: #ffffff; }
+    .badge-4 { background: #ff823e; color: #ffffff; }
+    .badge-5 { background: #7f1d1d; color: #ffffff; }
+
+    .password-toggle {
+      cursor: pointer;
+      margin-left: 8px;
+      transition: color 0.2s;
+    }
+    .password-toggle:hover {
+      color: #3b82f6;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 antialiased">
+
+  <div class="flex flex-col lg:flex-row min-h-screen">
+    
+    <aside class="lg:w-72 bg-white border-r border-slate-200 p-6 space-y-8">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 admin-gradient rounded-xl flex items-center justify-center shadow-lg">
+          <i class="fas fa-user-shield text-white text-xl"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-slate-900 leading-none">Admin Panel</h1>
+          <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-1">Control Center</p>
+        </div>
+      </div>
+
+      <nav class="space-y-1">
+        <a href="#" class="flex items-center gap-3 px-4 py-3 bg-slate-900 text-white rounded-xl shadow-lg font-medium">
+          <i class="fas fa-database w-5"></i> Manajemen Data
+        </a>
+          <a href="/kmeans-settings.html" class="flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-blue-50 hover:text-blue-600 rounded-xl transition font-medium">
+          <i class="fas fa-cogs w-5"></i> Pengaturan K-Means
+        </a>
+      </nav>
+
+      <div class="pt-10 border-t border-slate-100">
+        <button id="logoutBtn" class="w-full flex items-center justify-center gap-2 py-3 border border-red-100 text-red-600 rounded-xl text-sm font-bold hover:bg-red-50 transition">
+          <i class="fas fa-sign-out-alt"></i> Keluar Sistem
+        </button>
+      </div>
+    </aside>
+
+    <main class="flex-1 p-4 lg:p-8 space-y-8 overflow-y-auto">
+      
+      <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-800">Manajemen Pasien & Sistem</h2>
+          <p class="text-slate-500 text-sm">Otoritas penuh untuk edit, hapus, dan latih ulang model.</p>
+        </div>
+        <button id="retrainBtn" class="accent-gradient text-white px-6 py-3 rounded-2xl text-sm font-bold shadow-lg shadow-blue-200 hover:scale-105 transition-transform">
+          <i class="fas fa-brain mr-2"></i> Refresh Clustering
+        </button>
+      </header>
+
+        <div id="clusterCards"
+          class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        </div>
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <p class="text-sm text-slate-500">Evaluasi K-Means</p>
+              <h3 class="text-2xl font-bold text-slate-800" id="silhouetteScore">
+                -
+              </h3>
+            </div>
+
+            <div class="w-14 h-14 rounded-2xl bg-indigo-100 flex items-center justify-center">
+              <i class="fas fa-chart-line text-indigo-600 text-xl"></i>
+            </div>
+          </div>
+
+          <p class="text-sm text-slate-500">
+            Nilai kualitas clustering berdasarkan Silhouette Score
+          </p>
+
+          <div id="silhouetteLabel"
+            class="mt-4 inline-flex px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">
+            Belum dihitung
+          </div>
+          
+          <p id="silhouetteInterpretation"
+            class="mt-4 text-sm text-slate-600 leading-relaxed">
+            Sistem belum melakukan evaluasi clustering.
+          </p>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+        <div class="glass-card rounded-[2.5rem] p-8">
+          <h3 class="text-lg font-bold text-slate-800 mb-6 flex items-center gap-2">
+            <i class="fas fa-chart-bar text-blue-500"></i> Analisis Centroid
+          </h3>
+          <div class="space-y-8">
+            <div class="bg-slate-50 rounded-2xl p-4">
+              <h4 class="text-xs font-bold text-slate-400 uppercase text-center mb-4">Usia & IMT</h4>
+              <div class="h-64"><canvas id="centroidChart1"></canvas></div>
+            </div>
+            <div class="bg-slate-50 rounded-2xl p-4">
+              <h4 class="text-xs font-bold text-slate-400 uppercase text-center mb-4">Gula Darah & Riwayat</h4>
+              <div class="h-64"><canvas id="centroidChart2"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-[2.5rem] p-8 flex flex-col">
+          <h3 class="text-lg font-bold text-slate-800 mb-6 flex items-center gap-2">
+            <i class="fas fa-project-diagram text-indigo-500"></i> Scatter Plot Pasien
+          </h3>
+          <div class="bg-slate-50 rounded-2xl p-4 flex-1">
+             <div class="h-full min-h-[400px]"><canvas id="scatterChart"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-[2.5rem] p-8">
+        <div class="flex items-center justify-between mb-6">
+          
+          <div>
+            <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+              <i class="fas fa-chart-line text-indigo-500"></i>
+              Grafik Evaluasi Clustering
+            </h3>
+
+            <p class="text-sm text-slate-500 mt-1">
+              Riwayat nilai Silhouette Score setiap retraining model
+            </p>
+          </div>
+
+          <div class="bg-indigo-100 text-indigo-600 px-4 py-2 rounded-xl text-xs font-bold">
+            Monitoring Model
+          </div>
+
+        </div>
+
+        <div class="h-80">
+          <canvas id="evaluationChart"></canvas>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-[2.5rem] overflow-hidden">
+        <div class="p-8 border-b border-slate-100 flex flex-col md:flex-row justify-between gap-4">
+          <div>
+            <h3 class="text-xl font-bold text-slate-800">Database Pasien</h3>
+            <p class="text-sm text-slate-500">Klik ikon edit atau hapus untuk modifikasi data.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <div class="relative">
+               <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+               <input type="text" id="searchInput" placeholder="Cari nama..." class="pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-64">
+            </div>
+            <select id="filterCluster" class="px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none">
+              <option value="all">Semua Cluster</option>
+              <option value="1">Risiko Rendah</option>
+              <option value="2">Risiko Sedang</option>
+              <option value="3">Risiko Tinggi</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto p-4">
+          <table class="w-full text-left">
+            <thead>
+              <tr class="text-[11px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-50">
+                <th class="px-6 py-4">Nama Pasien</th>
+                <th class="px-4 py-4">Parameter Klinis</th>
+                <th class="px-4 py-4">Status Cluster</th>
+                <th class="px-4 py-4">Rekomendasi</th>
+                <th class="px-4 py-4">Tgl Input</th>
+                <th class="px-4 py-4 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="patientsTableBody" class="text-sm font-medium text-slate-700 divide-y divide-slate-50"></tbody>
+          </table>
+          <div id="noDataMessage" class="hidden text-center py-10 text-slate-400 italic">Data tidak ditemukan.</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-8 pb-10">
+        <div class="xl:col-span-1 glass-card rounded-[2.5rem] p-8 h-fit">
+          <h3 class="text-lg font-bold text-slate-800 mb-6">Tambah Pengguna</h3>
+          <form id="userForm" class="space-y-4">
+            <div class="space-y-1">
+              <label class="text-[11px] font-bold text-slate-400 uppercase ml-1">Username</label>
+              <input type="text" id="newUsername" required class="w-full input-field rounded-xl px-4 py-3 text-sm">
+            </div>
+            <div class="space-y-1">
+              <label class="text-[11px] font-bold text-slate-400 uppercase ml-1">Password</label>
+              <input type="password" id="newPassword" required class="w-full input-field rounded-xl px-4 py-3 text-sm">
+            </div>
+            <div class="space-y-1">
+              <label class="text-[11px] font-bold text-slate-400 uppercase ml-1">Hak Akses</label>
+              <select id="newRole" class="w-full input-field rounded-xl px-4 py-3 text-sm appearance-none">
+                <option value="bidan">Bidan (Viewer & Input)</option>
+                <option value="admin">Admin (Full Control)</option>
+              </select>
+            </div>
+            <button type="submit" class="w-full py-4 admin-gradient text-white rounded-2xl font-bold shadow-lg hover:opacity-90 transition mt-4">
+              Daftarkan User Baru
+            </button>
+          </form>
+        </div>
+
+        <div class="xl:col-span-2 glass-card rounded-[2.5rem] p-8">
+          <h3 class="text-lg font-bold text-slate-800 mb-6">Daftar Pengguna Aktif</h3>
+          <div class="overflow-x-auto">
+             <table class="w-full text-left">
+                <thead>
+                  <tr class="text-[11px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100">
+                    <th class="px-4 py-3">ID</th>
+                    <th class="px-4 py-3">Username</th>
+                    <th class="px-4 py-3">Role</th>
+                    <th class="px-4 py-3">Password</th>
+                    <th class="px-4 py-3 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody" class="divide-y divide-slate-50"></tbody>
+              </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="editModal" class="modal">
+    <div class="modal-content">
+      <div class="flex justify-between items-center mb-6">
+        <h3 class="text-2xl font-black text-slate-800">Edit Data Pasien</h3>
+        <button id="closeModalBtn" class="text-slate-400 hover:text-slate-600"><i class="fas fa-times text-xl"></i></button>
+      </div>
+      <form id="editForm" class="grid grid-cols-2 gap-4">
+        <input type="hidden" id="editId">
+        <div class="col-span-2 space-y-1">
+          <label class="text-[11px] font-bold text-slate-400 uppercase">Nama Pasien</label>
+          <input type="text" id="editName" class="w-full input-field rounded-xl px-4 py-3 text-sm" required>
+        </div>
+        <div class="space-y-1">
+          <label class="text-[11px] font-bold text-slate-400 uppercase">Usia</label>
+          <input type="number" id="editAge" class="w-full input-field rounded-xl px-4 py-3 text-sm" required>
+        </div>
+        <div class="space-y-1">
+          <label class="text-[11px] font-bold text-slate-400 uppercase">Tinggi Badan (cm)</label>
+          <input type="number" id="editHeight" step="0.1"
+            class="w-full input-field rounded-xl px-4 py-3 text-sm" required>
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-[11px] font-bold text-slate-400 uppercase">Berat Badan (kg)</label>
+          <input type="number" id="editWeight" step="0.1"
+            class="w-full input-field rounded-xl px-4 py-3 text-sm" required>
+        </div>
+        <div class="space-y-1">
+          <label class="text-[11px] font-bold text-slate-400 uppercase">IMT</label>
+          <input type="number" id="editBmi" step="0.1" class="w-full input-field rounded-xl px-4 py-3 text-sm" required>
+        </div>
+        <div class="space-y-1">
+          <label class="text-[11px] font-bold text-slate-400 uppercase">Kehamilan (Mgg)</label>
+          <input type="number" id="editGestationalWeeks" class="w-full input-field rounded-xl px-4 py-3 text-sm" required>
+        </div>
+        <div class="space-y-1">
+          <label class="text-[11px] font-bold text-slate-400 uppercase">Riwayat Diabetes</label>
+          <select id="editFamilyHistory" class="w-full input-field rounded-xl px-4 py-3 text-sm">
+            <option value="0">Tidak Ada</option>
+            <option value="1">Ada</option>
+          </select>
+        </div>
+        <div class="space-y-1">
+          <label class="text-[11px] font-bold text-slate-400 uppercase">Gula Puasa</label>
+          <input type="number" id="editFastingGlucose" class="w-full input-field rounded-xl px-4 py-3 text-sm" required>
+        </div>
+        <div class="space-y-1">
+          <label class="text-[11px] font-bold text-slate-400 uppercase">Gula 1 Jam</label>
+          <input type="number" id="editGlucose1h" class="w-full input-field rounded-xl px-4 py-3 text-sm" required>
+        </div>
+        <div class="col-span-2 flex justify-end gap-3 mt-6">
+           <button type="button" onclick="closeModal()" class="px-6 py-3 bg-slate-100 text-slate-600 rounded-xl font-bold">Batal</button>
+           <button type="submit" class="px-8 py-3 accent-gradient text-white rounded-xl font-bold shadow-lg">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT USER -->
+<div id="editUserModal" class="modal">
+  <div class="modal-content max-w-lg">
+
+    <div class="flex justify-between items-center mb-6">
+      <h3 class="text-2xl font-black text-slate-800">
+        Edit Pengguna
+      </h3>
+
+      <button onclick="closeUserModal()"
+        class="text-slate-400 hover:text-slate-600">
+        <i class="fas fa-times text-xl"></i>
+      </button>
+    </div>
+
+    <form id="editUserForm" class="space-y-4">
+
+      <input type="hidden" id="editUserId">
+
+      <div class="space-y-1">
+        <label class="text-[11px] font-bold text-slate-400 uppercase">
+          Username
+        </label>
+
+        <input
+          type="text"
+          id="editUsername"
+          required
+          class="w-full input-field rounded-xl px-4 py-3 text-sm"
+        >
+      </div>
+
+      <div class="space-y-1">
+        <label class="text-[11px] font-bold text-slate-400 uppercase">
+          Password Baru
+        </label>
+
+        <input
+          type="text"
+          id="editPassword"
+          placeholder="Kosongkan jika tidak diubah"
+          class="w-full input-field rounded-xl px-4 py-3 text-sm"
+        >
+      </div>
+
+      <div class="space-y-1">
+        <label class="text-[11px] font-bold text-slate-400 uppercase">
+          Hak Akses
+        </label>
+
+        <select
+          id="editRole"
+          class="w-full input-field rounded-xl px-4 py-3 text-sm"
+        >
+          <option value="admin">Admin</option>
+          <option value="bidan">Bidan</option>
+        </select>
+      </div>
+
+      <div class="flex justify-end gap-3 pt-4">
+
+        <button
+          type="button"
+          onclick="closeUserModal()"
+          class="px-6 py-3 bg-slate-100 text-slate-600 rounded-xl font-bold"
+        >
+          Batal
+        </button>
+
+        <button
+          type="submit"
+          class="px-8 py-3 accent-gradient text-white rounded-xl font-bold"
+        >
+          Simpan
+        </button>
+
+      </div>
+
+    </form>
+  </div>
+</div>
+
+  <script>
+async function renderClusterCards() {
+
+  try {
+
+    const configRes =
+      await fetch('/api/kmeans-config');
+
+    const config =
+      await configRes.json();
+
+    const k = config.k;
+
+    const container =
+      document.getElementById('clusterCards');
+
+    const colors = [
+      {
+        border: 'border-l-green-500',
+        icon: 'fa-check-circle',
+        iconColor: 'text-green-200',
+        title: 'Cluster 1'
+      },
+
+      {
+        border: 'border-l-yellow-500',
+        icon: 'fa-info-circle',
+        iconColor: 'text-yellow-200',
+        title: 'Cluster 2'
+      },
+
+      {
+        border: 'border-l-red-500',
+        icon: 'fa-exclamation-triangle',
+        iconColor: 'text-red-200',
+        title: 'Cluster 3'
+      },
+
+      {
+        border: 'border-l-orange-500',
+        icon: 'fa-layer-group',
+        iconColor: 'text-orange-200',
+        title: 'Cluster 4'
+      },
+
+      {
+        border: 'border-l-red-800', 
+        icon: 'fa-star',
+        iconColor: 'text-red-800',
+        title: 'Cluster 5'
+      }
+    ];
+
+    container.innerHTML = '';
+
+    for (let i = 1; i <= k; i++) {
+
+      const count =
+        allPatients.filter(
+          p => Number(p.cluster) === i
+        ).length;
+
+      const style = colors[i - 1] || {
+        border: 'border-l-slate-500',
+        icon: 'fa-circle',
+        iconColor: 'text-slate-200',
+        title: `Cluster ${i}`
+      };
+
+      const clusterInfo = getClusterInfo(i, k);
+
+      container.innerHTML += `
+        <div class="glass-card p-6 rounded-[2rem] border-l-8 ${style.border}">
+
+          <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">
+            ${style.title}
+          </p>
+
+          <p class="text-sm font-semibold mt-1 ${clusterInfo.text}">
+            ${clusterInfo.label}
+          </p>
+
+          <div class="flex items-end justify-between mt-2">
+
+            <h3 class="text-4xl font-black text-slate-800">
+              ${count}
+            </h3>
+
+            <i class="fas ${style.icon} ${style.iconColor} text-3xl"></i>
+
+          </div>
+
+        </div>
+      `;
+    }
+
+  } catch (err) {
+
+    console.error(err);
+
+  }
+}
+
+    async function loadSilhouetteScore() {
+  try {
+
+    const res = await fetch('/api/silhouette-score');
+    const data = await res.json();
+
+    const score = data.silhouette_score;
+
+    if (score === null || score === undefined) {
+      document.getElementById('silhouetteScore').innerText = "-";
+
+      document.getElementById('silhouetteLabel').innerText =
+        "Belum ada evaluasi";
+
+      return;
+    }
+
+    document.getElementById('silhouetteScore').innerText = score;
+
+    const label =
+      document.getElementById('silhouetteLabel');
+    const interpretation =
+      document.getElementById('silhouetteInterpretation');
+
+    if (score >= 0.7) {
+
+      label.innerText = "Clustering Sangat Baik";
+
+      interpretation.innerText =
+       "Data pasien memiliki pemisahan cluster yang sangat jelas dan model K-Means bekerja optimal.";
+
+      label.className =
+        "mt-4 inline-flex px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700";
+
+    }
+    else if (score >= 0.5) {
+
+      label.innerText = "Clustering Baik";
+
+      interpretation.innerText =
+        "Cluster pasien sudah cukup terpisah dengan baik dan hasil pengelompokan dapat digunakan.";
+
+      label.className =
+        "mt-4 inline-flex px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700";
+
+    }
+    else if (score >= 0.25) {
+
+      label.innerText = "Clustering Cukup";
+
+      interpretation.innerText =
+       "Masih terdapat beberapa data yang saling berdekatan antar cluster sehingga evaluasi lanjutan disarankan.";
+
+      label.className =
+        "mt-4 inline-flex px-3 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-700";
+
+    }
+    else {
+
+      label.innerText = "Clustering Kurang Optimal";
+
+      interpretation.innerText =
+      "Pemisahan cluster masih kurang baik sehingga parameter atau jumlah data perlu dievaluasi kembali.";
+
+      label.className =
+        "mt-4 inline-flex px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700";
+    }
+
+  } catch (err) {
+
+    console.error(err);
+
+  }
+}
+
+async function loadEvaluationChart() {
+
+  try {
+
+    const res =
+      await fetch('/api/silhouette-history');
+
+    const history =
+      await res.json();
+
+    const labels =
+      history.map((h, i) =>
+        `Retrain ${i + 1}`
+      );
+
+    const scores =
+      history.map(h =>
+        h.silhouette_score
+      );
+
+    if (evaluationChart)
+      evaluationChart.destroy();
+
+    evaluationChart = new Chart(
+      document.getElementById('evaluationChart'),
+      {
+        type: 'line',
+
+        data: {
+
+          labels,
+
+          datasets: [{
+
+            label: 'Silhouette Score',
+
+            data: scores,
+
+            borderColor: '#6366f1',
+
+            backgroundColor:
+              'rgba(99,102,241,0.1)',
+
+            tension: 0.4,
+
+            fill: true,
+
+            pointRadius: 5,
+
+            pointHoverRadius: 7
+          }]
+        },
+
+        options: {
+
+          responsive: true,
+
+          maintainAspectRatio: false,
+
+          plugins: {
+
+            legend: {
+              display: true
+            }
+          },
+
+          scales: {
+
+            y: {
+
+              min: -1,
+
+              max: 1,
+
+              ticks: {
+                stepSize: 0.2
+              },
+
+              title: {
+                display: true,
+                text: 'Silhouette Score'
+              }
+            },
+
+            x: {
+
+              title: {
+                display: true,
+                text: 'Riwayat Retraining'
+              }
+            }
+          }
+        }
+      }
+    );
+
+  } catch (err) {
+
+    console.error(err);
+
+  }
+}
+
+document.getElementById('editUserForm')
+.addEventListener('submit', async (e) => {
+
+  e.preventDefault();
+
+  const id =
+    document.getElementById('editUserId').value;
+
+  const payload = {
+    username:
+      document.getElementById('editUsername').value,
+
+    role:
+      document.getElementById('editRole').value
+  };
+
+  const password =
+    document.getElementById('editPassword').value;
+
+  if (password.trim() !== '') {
+    payload.password = password;
+  }
+
+  try {
+
+    const res = await fetch(`/api/users/${id}`, {
+
+      method: 'PUT',
+
+      headers: {
+        'Content-Type': 'application/json'
+      },
+
+      body: JSON.stringify(payload)
+    });
+
+    if (res.ok) {
+
+      alert('User berhasil diperbarui');
+
+      closeUserModal();
+
+      loadUsers();
+
+    } else {
+
+      alert('Gagal update user');
+    }
+
+  } catch (err) {
+
+    console.error(err);
+
+    alert('Terjadi kesalahan');
+  }
+});
+
+    // ==================== SESSION & LOGOUT ====================
+    let allPatients = [];
+
+    let centroidChart1,
+        centroidChart2,
+        scatterChart,
+        evaluationChart;
+
+    let currentK = 3;
+
+    function getClusterInfo(cluster, totalK = currentK) {
+
+  // ================= K = 2 =================
+  if (totalK === 2) {
+
+    const map = {
+      1: {
+        label: 'Rendah',
+        badge: 'badge-2',
+        text: 'text-yellow-600',
+        chart: '#ffca37'
+      },
+
+      2: {
+        label: 'Tinggi',
+        badge: 'badge-4',
+        text: 'text-orange-600',
+        chart: '#ff823e'
+      }
+    };
+
+    return map[cluster];
+  }
+
+  // ================= K = 3 =================
+  if (totalK === 3) {
+
+    const map = {
+      1: {
+        label: 'Rendah',
+        badge: 'badge-2',
+        text: 'text-yellow-600',
+        chart: '#ffca37'
+      },
+
+      2: {
+        label: 'Sedang',
+        badge: 'badge-3',
+        text: 'text-red-600',
+        chart: '#ef4444'
+      },
+
+      3: {
+        label: 'Tinggi',
+        badge: 'badge-4',
+        text: 'text-orange-600',
+        chart: '#ff823e'
+      }
+    };
+
+    return map[cluster];
+  }
+
+  // ================= K = 4 =================
+  if (totalK === 4) {
+
+    const map = {
+      1: {
+        label: 'Rendah',
+        badge: 'badge-2',
+        text: 'text-yellow-600',
+        chart: '#ffca37'
+      },
+
+      2: {
+        label: 'Sedang',
+        badge: 'badge-3',
+        text: 'text-red-600',
+        chart: '#ef4444'
+      },
+
+      3: {
+        label: 'Tinggi',
+        badge: 'badge-4',
+        text: 'text-orange-600',
+        chart: '#ff823e'
+      },
+
+      4: {
+        label: 'Sangat Tinggi',
+        badge: 'badge-5',
+        text: 'text-red-800',
+        chart: '#7f1d1d'
+      }
+    };
+
+    return map[cluster];
+  }
+
+  // ================= K = 5 =================
+  if (totalK === 5) {
+
+    const map = {
+      1: {
+        label: 'Sangat Aman',
+        badge: 'badge-1',
+        text: 'text-green-600',
+        chart: '#10b981'
+      },
+
+      2: {
+        label: 'Rendah',
+        badge: 'badge-2',
+        text: 'text-yellow-600',
+        chart: '#ffca37'
+      },
+
+      3: {
+        label: 'Sedang',
+        badge: 'badge-3',
+        text: 'text-red-600',
+        chart: '#ef4444'
+      },
+
+      4: {
+        label: 'Tinggi',
+        badge: 'badge-4',
+        text: 'text-orange-600',
+        chart: '#ff823e'
+      },
+
+      5: {
+        label: 'Sangat Tinggi',
+        badge: 'badge-5',
+        text: 'text-red-800',
+        chart: '#7f1d1d'
+      }
+    };
+
+    return map[cluster];
+  }
+
+  return {
+  label: `Cluster ${cluster ?? '-'}`,
+  badge: 'badge-1',
+  text: 'text-slate-600',
+  chart: '#64748b'
+};
+
+}  
+
+    async function checkSession() {
+      try {
+        const res = await fetch('/api/check-session');
+        const data = await res.json();
+        if (!data.loggedIn || data.user.role !== 'admin') window.location.replace('/login.html');
+      } catch (err) { window.location.replace('/login.html'); }
+    }
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await fetch('/api/logout', { method: 'POST' });
+      window.location.replace('/login.html');
+    });
+
+    // ==================== CENTROID CHARTS ====================
+    async function loadCentroids() {
+
+  try {
+
+    const res =
+      await fetch('/api/centroids');
+
+    const centroids =
+      await res.json();
+
+    if (!centroids?.length)
+      return;
+
+    const labels = [];
+
+    const ageData = [];
+    const bmiData = [];
+    const glucoseData = [];
+    const historyData = [];
+
+    for (let i = 1; i <= currentK; i++) {
+
+      labels.push(
+        getClusterInfo(i, currentK).label
+      );
+
+      const c =
+        centroids.find(
+          x => Number(x.cluster_id) === i
+        );
+
+      ageData.push(
+        c?.centroid_denorm?.age || 0
+      );
+
+      bmiData.push(
+        c?.centroid_denorm?.bmi || 0
+      );
+
+      glucoseData.push(
+        c?.centroid_denorm?.fasting_glucose || 0
+      );
+
+      historyData.push(
+        c?.centroid_denorm?.family_history || 0
+      );
+    }
+
+    if (centroidChart1)
+      centroidChart1.destroy();
+
+    centroidChart1 =
+      new Chart(
+        document.getElementById('centroidChart1'),
+        {
+          type: 'bar',
+
+          data: {
+
+            labels,
+
+            datasets: [
+
+              {
+                label: 'Usia',
+                data: ageData,
+                backgroundColor: '#3b82f6'
+              },
+
+              {
+                label: 'IMT',
+                data: bmiData,
+                backgroundColor: '#60a5fa'
+              }
+            ]
+          },
+
+          options: {
+            responsive: true,
+            maintainAspectRatio: false
+          }
+        }
+      );
+
+    if (centroidChart2)
+      centroidChart2.destroy();
+
+    centroidChart2 =
+      new Chart(
+        document.getElementById('centroidChart2'),
+        {
+          type: 'bar',
+
+          data: {
+
+            labels,
+
+            datasets: [
+
+              {
+                label: 'Gula Puasa',
+                data: glucoseData,
+                backgroundColor: '#10b981'
+              },
+
+              {
+                label: 'Riwayat',
+                data: historyData,
+                backgroundColor: '#f59e0b'
+              }
+            ]
+          },
+
+          options: {
+            responsive: true,
+            maintainAspectRatio: false
+          }
+        }
+      );
+
+  } catch (err) {
+
+    console.error(err);
+
+  }
+}
+
+    // ==================== SCATTER PLOT ====================
+    function renderScatterPlot() {
+
+  if (!allPatients.length)
+    return;
+
+  const datasets = [];
+
+  for (let i = 1; i <= currentK; i++) {
+
+    datasets.push({
+
+      label:
+        getClusterInfo(i, currentK).label,
+
+      data: [],
+
+      backgroundColor:
+        getClusterInfo(i, currentK).chart,
+
+      pointRadius: 7
+    });
+  }
+
+  allPatients.forEach(p => {
+
+    const idx = Number(p.cluster) - 1;
+
+    if (idx >= 0 && datasets[idx]) {
+
+      datasets[idx].data.push({
+
+        x: p.age,
+
+        y: p.fasting_glucose
+      });
+    }
+  });
+
+  if (scatterChart)
+    scatterChart.destroy();
+
+  scatterChart =
+    new Chart(
+      document.getElementById('scatterChart'),
+      {
+        type: 'scatter',
+
+        data: {
+          datasets
+        },
+
+        options: {
+
+          responsive: true,
+
+          maintainAspectRatio: false,
+
+          scales: {
+
+            x: {
+              title: {
+                display: true,
+                text: 'Usia'
+              }
+            },
+
+            y: {
+              title: {
+                display: true,
+                text: 'Gula Puasa'
+              }
+            }
+          }
+        }
+      }
+    );
+}
+
+    function renderClusterFilter() {
+
+        const select =
+          document.getElementById('filterCluster');
+
+        select.innerHTML =
+          `<option value="all">Semua Cluster</option>`;
+
+        for (let i = 1; i <= currentK; i++) {
+
+          select.innerHTML += `
+            <option value="${i}">
+              ${getClusterInfo(i, currentK).label}
+            </option>
+          `;
+        }
+      }
+
+    // ==================== TABLE PASIEN ====================
+    function renderTable() {
+      const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+      const clusterFilter = document.getElementById('filterCluster').value;
+      let filtered = allPatients.filter(p => (clusterFilter === 'all' || p.cluster == clusterFilter) && (p.name || '').toLowerCase().includes(searchTerm));
+      const tbody = document.getElementById('patientsTableBody');
+      const noMsg = document.getElementById('noDataMessage');
+      
+      if (!filtered.length) { tbody.innerHTML = ''; noMsg.classList.remove('hidden'); return; }
+      noMsg.classList.add('hidden');
+      
+      tbody.innerHTML = filtered.map(p => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="px-6 py-4">
+             <div class="font-bold text-slate-800">${escapeHtml(p.name)}</div>
+           </td>
+          <td class="px-4 py-4">
+            <div class="text-[10px] flex flex-wrap gap-2">
+              <span class="bg-blue-50 text-blue-600 px-2 py-0.5 rounded">Usia: ${p.age}</span>
+              <span class="bg-cyan-50 text-cyan-600 px-2 py-0.5 rounded">TB: ${p.height ?? '-'} cm</span>
+              <span class="bg-pink-50 text-pink-600 px-2 py-0.5 rounded">BB: ${p.weight ?? '-'} kg</span>
+              <span class="bg-teal-50 text-teal-600 px-2 py-0.5 rounded">IMT: ${p.bmi ? Number(p.bmi).toFixed(1) : '-'}</span>
+              <span class="bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded">Puasa: ${p.fasting_glucose}</span>
+              <span class="bg-purple-50 text-purple-600 px-2 py-0.5 rounded">1 Jam: ${p.glucose_1h ?? '-'}</span>
+            </div>
+          </td>
+          <td class="px-4 py-4">
+          <span class="cluster-badge ${getClusterInfo(p.cluster, currentK).badge}">${getClusterInfo(p.cluster, currentK).label}</span>           
+          </td>
+          <td class="px-4 py-4 text-xs leading-relaxed ${
+            getClusterInfo(p.cluster, currentK).text
+          }">
+            ${escapeHtml(p.recommendation || '-')}
+          </td>
+          <td class="px-4 py-4 text-xs text-slate-400">${new Date(p.created_at).toLocaleDateString('id-ID')}</td>
+          <td class="px-4 py-4">
+            <div class="flex items-center justify-center gap-3">
+
+              <!-- EDIT -->
+              <button
+                onclick="openEditModal(${p.id})"
+                class="group flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-all duration-200 shadow-sm hover:shadow"
+              >
+                <i class="fas fa-pen text-amber-600 text-xs group-hover:scale-110 transition"></i>
+
+                <span class="text-xs font-bold text-amber-700">
+                  Edit
+                </span>
+              </button>
+
+              <!-- DELETE -->
+              <button
+                onclick="deletePatient(${p.id})"
+                class="group flex items-center gap-2 px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 transition-all duration-200 shadow-sm hover:shadow"
+              >
+                <i class="fas fa-trash text-red-600 text-xs group-hover:scale-110 transition"></i>
+
+                <span class="text-xs font-bold text-red-700">
+                  Hapus
+                </span>
+              </button>
+
+            </div>
+          </td>
+         </tr>
+      `).join('');
+      
+    }
+
+    async function loadPatients() {
+
+        try {
+
+          const configRes =
+            await fetch('/api/kmeans-config');
+
+          const config =
+            await configRes.json();
+
+          currentK = config.k;
+
+          const res =
+            await fetch('/api/patients');
+
+          allPatients = await res.json();
+
+          allPatients = allPatients.map(p => ({
+            ...p,
+            cluster: Number(p.cluster)
+          }));
+
+          await renderClusterCards();
+
+          renderClusterFilter();
+
+          renderTable();
+
+          renderScatterPlot();
+
+        } catch (err) {
+
+          console.error(err);
+
+        }
+      }
+
+    function escapeHtml(str = '') {
+        return String(str).replace(/[&<>]/g, m => ({
+          '&':'&amp;',
+          '<':'&lt;',
+          '>':'&gt;'
+        })[m]);
+      }
+
+    // ==================== CRUD PASIEN ====================
+    async function deletePatient(id) {
+      if (!confirm('Hapus data pasien?')) return;
+      try {
+        const res = await fetch(`/api/patients/${id}`, { method: 'DELETE' });
+        if (res.ok) { loadPatients(); loadCentroids(); }
+        else alert('Gagal hapus');
+      } catch (err) { alert('Error'); }
+    }
+
+    function openEditModal(id) {
+      const p = allPatients.find(p => p.id === id);
+      if (!p) return;
+      document.getElementById('editId').value = p.id;
+      document.getElementById('editName').value = p.name;
+      document.getElementById('editAge').value = p.age;
+      document.getElementById('editHeight').value = p.height || '';
+      document.getElementById('editWeight').value = p.weight || '';
+      document.getElementById('editBmi').value = p.bmi || '';
+      document.getElementById('editGestationalWeeks').value = p.gestational_weeks;
+      document.getElementById('editFamilyHistory').value = p.family_history;
+      document.getElementById('editFastingGlucose').value = p.fasting_glucose;
+      document.getElementById('editGlucose1h').value = p.glucose_1h;
+      document.getElementById('editModal').style.display = 'flex';
+    }
+
+    async function submitEdit(e) {
+      e.preventDefault();
+      const id = document.getElementById('editId').value;
+      const payload = {
+        name: document.getElementById('editName').value,
+        age: parseInt(document.getElementById('editAge').value),
+        height: parseFloat(document.getElementById('editHeight').value),
+        weight: parseFloat(document.getElementById('editWeight').value),
+        bmi: parseFloat(document.getElementById('editBmi').value) || 0,        
+        gestational_weeks: parseInt(document.getElementById('editGestationalWeeks').value),
+        family_history: parseInt(document.getElementById('editFamilyHistory').value),
+        fasting_glucose: parseFloat(document.getElementById('editFastingGlucose').value),
+        glucose_1h: parseFloat(document.getElementById('editGlucose1h').value)
+      };
+      const res = await fetch(`/api/patients/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      if (res.ok) { closeModal(); loadPatients(); loadCentroids(); }
+      else alert('Gagal update');
+    }
+
+    function closeModal() { document.getElementById('editModal').style.display = 'none'; }
+
+    let allUsers = [];
+
+    function openUserEditModal(id) {
+
+  const user = allUsers.find(u => u.id === id);
+
+  if (!user) return;
+
+  document.getElementById('editUserId').value = user.id;
+
+  document.getElementById('editUsername').value =
+    user.username;
+
+  document.getElementById('editPassword').value = '';
+
+  document.getElementById('editRole').value =
+    user.role;
+
+  document.getElementById('editUserModal').style.display =
+    'flex';
+}
+
+function closeUserModal() {
+  document.getElementById('editUserModal').style.display =
+    'none';
+}
+
+    // ==================== MANAJEMEN USER (DENGAN TOGGLE PASSWORD) ====================
+    async function loadUsers() {
+      try {
+        const res = await fetch('/api/users');
+        allUsers = await res.json();
+        const users = allUsers;
+        const tbody = document.getElementById('usersTableBody');
+        tbody.innerHTML = users.map(u => `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="px-4 py-4 font-mono text-xs text-slate-400">${u.id}</td>
+            <td class="px-4 py-4 font-bold text-slate-700">${escapeHtml(u.username)}</td>
+            <td class="px-4 py-4">
+              <span class="px-2 py-1 rounded text-[10px] font-bold ${u.role === 'admin' ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'}">${u.role.toUpperCase()}</span>
+            </td>
+            <td class="px-4 py-4">
+              <div class="flex items-center gap-2">
+                <span class="password-text font-mono text-xs bg-slate-100 px-2 py-1 rounded">${'•'.repeat(8)}</span>
+                <i class="fas fa-eye password-toggle text-slate-400 hover:text-blue-600" data-password="${escapeHtml(u.password)}" style="cursor:pointer;"></i>
+              </div>
+            </td>
+            <td class="px-4 py-4">
+                <div class="flex items-center justify-end gap-2">
+
+                  <!-- EDIT -->
+                  <button
+                    onclick="openUserEditModal(${u.id})"
+                    class="flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 transition"
+                  >
+                    <i class="fas fa-pen text-amber-600 text-xs"></i>
+
+                    <span class="text-xs font-bold text-amber-700">
+                      Edit
+                    </span>
+                  </button>
+
+                  <!-- DELETE -->
+                  <button
+                    class="delete-user-btn flex items-center gap-2 px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 transition"
+                    data-id="${u.id}"
+                  >
+                    <i class="fas fa-trash-alt text-red-600 text-xs"></i>
+
+                    <span class="text-xs font-bold text-red-700">
+                      Hapus
+                    </span>
+                  </button>
+
+                </div>
+              </td>
+           </tr>
+        `).join('');
+
+        // Event listener untuk toggle password
+        document.querySelectorAll('.password-toggle').forEach(icon => {
+          icon.addEventListener('click', (e) => {
+            const span = icon.previousElementSibling;
+            const originalPassword = icon.getAttribute('data-password');
+            if (span.innerText === '•'.repeat(8)) {
+              span.innerText = originalPassword;
+              icon.classList.remove('fa-eye');
+              icon.classList.add('fa-eye-slash');
+            } else {
+              span.innerText = '•'.repeat(8);
+              icon.classList.remove('fa-eye-slash');
+              icon.classList.add('fa-eye');
+            }
+          });
+        });
+
+        document.querySelectorAll('.delete-user-btn').forEach(btn => btn.addEventListener('click', () => deleteUser(parseInt(btn.dataset.id))));
+      } catch (err) { console.error(err); }
+    }
+
+    async function deleteUser(id) {
+      if (!confirm('Hapus user ini?')) return;
+      const res = await fetch(`/api/users/${id}`, { method: 'DELETE' });
+      if (res.ok) loadUsers();
+      else alert('Gagal hapus user');
+    }
+
+    document.getElementById('userForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('newUsername').value.trim();
+      const password = document.getElementById('newPassword').value;
+      const role = document.getElementById('newRole').value;
+      if (!username || !password) return alert('Isi username & password');
+      const res = await fetch('/api/users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password, role }) });
+      if (res.ok) { loadUsers(); document.getElementById('userForm').reset(); }
+      else alert('Gagal tambah user');
+    });
+
+    // ==================== RETRAIN & FILTER ====================
+    document.getElementById('retrainBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('retrainBtn');
+      btn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Memproses...';
+      const res = await fetch('/api/retrain', { method: 'POST' });
+      if (res.ok) { alert('Berhasil!'); await loadPatients(); await loadCentroids(); await loadSilhouetteScore();
+      await loadEvaluationChart(); }
+      btn.innerHTML = '<i class="fas fa-brain mr-2"></i> Refresh Clustering';
+    });
+
+    document.getElementById('searchInput').addEventListener('input', renderTable);
+    document.getElementById('filterCluster').addEventListener('change', renderTable);
+    document.getElementById('editForm').addEventListener('submit', submitEdit);
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+
+    // ==================== INIT ====================
+    (async () => {
+
+      await checkSession();
+
+      await loadPatients();
+
+      await loadCentroids();
+
+      await loadUsers();
+
+      await loadSilhouetteScore();
+
+      await loadEvaluationChart();
+
+    })();
+
+    window.addEventListener("pageshow", function (event) {
+      if (event.persisted) {
+        window.location.reload();
+      }
+    });
+
+    window.onclick = function(event) {
+
+  const patientModal =
+    document.getElementById('editModal');
+
+  const userModal =
+    document.getElementById('editUserModal');
+
+  if (event.target === patientModal) {
+    closeModal();
+  }
+
+  if (event.target === userModal) {
+    closeUserModal();
+  }
+};
+  </script>
+</body>
+</html>

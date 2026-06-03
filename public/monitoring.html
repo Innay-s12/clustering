@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Klinik Bidan Neti Vebriyani | Dashboard Monitoring</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: #f8fafc;
+      color: #1e293b;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+    }
+    .hero-gradient {
+      background: linear-gradient(135deg, #0284c7 0%, #3b82f6 100%);
+    }
+    .input-field {
+      transition: all 0.2s;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+    }
+    .input-field:focus {
+      background: #ffffff;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+      outline: none;
+    }
+    .chart-container {
+      position: relative;
+      height: 300px;
+      width: 100%;
+    }
+    .cluster-badge {
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .badge-1 { background: #11d72f; color: #ffffff; }
+    .badge-2 { background: #ffca37; color: #ffffff; }
+    .badge-3 { background: #dc2626; color: #ffffff; }
+    .badge-4 { background: #ff823e; color: #ffffff; }
+    .badge-5 { background: #7f1d1d; color: #ffffff; }
+  </style>
+</head>
+<body class="bg-slate-50 antialiased">
+
+  <div class="flex flex-col lg:flex-row min-h-screen">
+    
+    <aside class="lg:w-72 bg-white border-r border-slate-200 p-6 space-y-8">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 hero-gradient rounded-xl flex items-center justify-center shadow-lg">
+          <i class="fas fa-heartbeat text-white text-xl"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-slate-900 leading-none">Neti Vebriyani</h1>
+          <p class="text-[10px] text-blue-600 font-bold uppercase tracking-widest mt-1">Sistem Monitoring</p>
+        </div>
+      </div>
+
+      <nav class="space-y-1">
+        <a href="/" class="flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-blue-50 hover:text-blue-600 rounded-xl transition font-medium">
+          <i class="fas fa-home w-5"></i> Dashboard Utama
+        </a>
+        <a href="#" class="flex items-center gap-3 px-4 py-3 bg-blue-600 text-white rounded-xl shadow-md shadow-blue-100 font-medium">
+          <i class="fas fa-chart-pie w-5"></i> Analisis Pasien
+        </a>
+      </nav>
+    </aside>
+
+    <main class="flex-1 p-4 lg:p-8 space-y-8 overflow-y-auto">
+      
+      <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-800">Monitoring Pasien</h2>
+          <p class="text-slate-500 text-sm">Manajemen risiko diabetes gestasional real-time.</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="retrainBtn" class="px-5 py-2.5 bg-white border border-slate-200 text-slate-700 rounded-xl text-sm font-bold hover:bg-slate-50 transition shadow-sm">
+            <i class="fas fa-sync-alt mr-2"></i> Refresh Clustering
+          </button>
+        </div>
+      </header>
+
+      <div id="clusterCards" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+        
+        <div class="xl:col-span-1 glass-card rounded-[2.5rem] p-8 h-fit">
+          <div class="mb-6">
+            <h3 class="text-xl font-bold text-slate-800">Pasien Baru</h3>
+            <p class="text-sm text-slate-500">Masukkan parameter risiko klinis</p>
+          </div>
+          
+          <form id="patientForm" class="space-y-4">
+            <div class="space-y-1">
+              <label class="text-[11px] font-bold text-slate-400 uppercase ml-1">Nama Pasien</label>
+              <input type="text" id="name" required placeholder="Masukkan nama..." class="w-full input-field rounded-xl px-4 py-3 text-sm">
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <div class="space-y-1">
+                <label class="text-[11px] font-bold text-slate-400 uppercase ml-1">Usia (Thn)</label>
+                <input type="number" id="age" required min="15" max="50" class="w-full input-field rounded-xl px-4 py-3 text-sm">
+              </div>
+              <div class="space-y-1">
+                <label class="text-[11px] font-bold text-slate-400 uppercase ml-1">Kehamilan (Mgg)</label>
+                <input type="number" id="gestational_weeks" required min="1" max="40" class="w-full input-field rounded-xl px-4 py-3 text-sm">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <div class="space-y-1">
+                <label class="text-[11px] font-bold text-slate-400 uppercase ml-1">Tinggi (cm)</label>
+                <input type="number" id="height" step="0.1" required class="w-full input-field rounded-xl px-4 py-3 text-sm">
+              </div>
+              <div class="space-y-1">
+                <label class="text-[11px] font-bold text-slate-400 uppercase ml-1">Berat (kg)</label>
+                <input type="number" id="weight" step="0.1" required class="w-full input-field rounded-xl px-4 py-3 text-sm">
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <label class="text-[11px] font-bold text-blue-400 uppercase ml-1">Indeks Massa Tubuh (IMT)</label>
+              <input type="text" id="bmi_display" readonly class="w-full bg-blue-50 border border-blue-100 text-blue-700 font-bold rounded-xl px-4 py-3 text-sm" placeholder="Otomatis">
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <div class="space-y-1">
+                <label class="text-[11px] font-bold text-slate-400 uppercase ml-1">Gula Puasa</label>
+                <input type="number" id="fasting_glucose" required class="w-full input-field rounded-xl px-4 py-3 text-sm">
+              </div>
+              <div class="space-y-1">
+                <label class="text-[11px] font-bold text-slate-400 uppercase ml-1">Gula 1 Jam</label>
+                <input type="number" id="glucose_1h" required class="w-full input-field rounded-xl px-4 py-3 text-sm">
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <label class="text-[11px] font-bold text-slate-400 uppercase ml-1">Riwayat Keluarga</label>
+              <select id="family_history" class="w-full input-field rounded-xl px-4 py-3 text-sm appearance-none">
+                <option value="0">Tidak Ada Riwayat</option>
+                <option value="1">Ada Riwayat Diabetes</option>
+              </select>
+            </div>
+
+            <button type="submit" class="w-full py-4 hero-gradient text-white rounded-2xl font-bold shadow-lg shadow-blue-200 hover:shadow-blue-300 transition-all mt-4">
+              Simpan & Klasifikasi <i class="fas fa-chevron-right ml-2"></i>
+            </button>
+          </form>
+        </div>
+
+        <div class="xl:col-span-2 space-y-8">
+          <div class="glass-card rounded-[2.5rem] p-8">
+            <h3 class="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2">
+              <i class="fas fa-project-diagram text-indigo-500"></i> Visualisasi Scatter Plot
+            </h3>
+            <div class="chart-container" style="height: 400px;">
+              <canvas id="scatterChart"></canvas>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="glass-card rounded-[2rem] p-6">
+              <h4 class="text-xs font-bold text-slate-400 uppercase text-center mb-4">Centroid: Usia & IMT</h4>
+              <div class="chart-container"><canvas id="centroidChart1"></canvas></div>
+            </div>
+            <div class="glass-card rounded-[2rem] p-6">
+              <h4 class="text-xs font-bold text-slate-400 uppercase text-center mb-4">Centroid: Gula Puasa</h4>
+              <div class="chart-container"><canvas id="centroidChart2"></canvas></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TABLE DATABASE PASIEN (DIADAPTASI DARI ADMIN PANEL) -->
+      <div class="glass-card rounded-[2.5rem] overflow-hidden">
+        <div class="p-8 border-b border-slate-100 flex flex-col md:flex-row justify-between gap-4">
+          <div>
+            <h3 class="text-xl font-bold text-slate-800">Riwayat Pasien</h3>
+            <p class="text-sm text-slate-500">Data rekam medis hasil analisis clustering real-time.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <div class="relative">
+               <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+               <input type="text" id="searchInput" placeholder="Cari nama..." class="pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-64">
+            </div>
+            <select id="filterCluster" class="px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none">
+              <option value="all">Semua Cluster</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto p-4">
+          <table class="w-full text-left">
+            <thead>
+              <tr class="text-[11px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-50">
+                <th class="px-6 py-4">Nama Pasien</th>
+                <th class="px-4 py-4">Parameter Klinis</th>
+                <th class="px-4 py-4">Status Cluster</th>
+                <th class="px-4 py-4">Rekomendasi</th>
+                <th class="px-4 py-4">Tgl Input</th>
+                <th class="px-4 py-4 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="patientsTableBody" class="text-sm font-medium text-slate-700 divide-y divide-slate-50"></tbody>
+          </table>
+          <div id="noDataMessage" class="hidden text-center py-10 text-slate-400 italic">Data tidak ditemukan.</div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+  let allPatients = [];
+  let editId = null;
+  let centroidChart1, centroidChart2, scatterChart;
+  let currentK = 3;
+
+  async function checkSessionAndRedirect() {
+    try {
+      const res = await fetch('/api/check-session');
+      const data = await res.json();
+      if (!data.loggedIn) window.location.replace('/login.html');
+    } catch { window.location.replace('/login.html'); }
+  }
+
+  async function fetchJSON(url, options = {}) {
+    const res = await fetch(url, options);
+    const contentType = res.headers.get('content-type');
+    if (contentType && contentType.includes('application/json')) return await res.json();
+    else { window.location.replace('/login.html'); throw new Error('Session expired'); }
+  }
+
+  // LOGIK INFOMARKER CLUSTER BERDASARKAN TOTAL K (DYNAMIC CLUSTERING)
+  function getClusterInfo(cluster, totalK = currentK) {
+    if (totalK === 2) {
+      const map = {
+        1: { label: 'Rendah', badge: 'badge-2', text: 'text-yellow-600', chart: '#ffca37' },
+        2: { label: 'Tinggi', badge: 'badge-4', text: 'text-orange-600', chart: '#ff823e' }
+      };
+      return map[cluster];
+    }
+    if (totalK === 3) {
+      const map = {
+        1: { label: 'Rendah', badge: 'badge-2', text: 'text-yellow-600', chart: '#ffca37' },
+        2: { label: 'Sedang', badge: 'badge-3', text: 'text-red-600', chart: '#ef4444' },
+        3: { label: 'Tinggi', badge: 'badge-4', text: 'text-orange-600', chart: '#ff823e' }
+      };
+      return map[cluster];
+    }
+    if (totalK === 4) {
+      const map = {
+        1: { label: 'Rendah', badge: 'badge-2', text: 'text-yellow-600', chart: '#ffca37' },
+        2: { label: 'Sedang', badge: 'badge-3', text: 'text-red-600', chart: '#ef4444' },
+        3: { label: 'Tinggi', badge: 'badge-4', text: 'text-orange-600', chart: '#ff823e' },
+        4: { label: 'Sangat Tinggi', badge: 'badge-5', text: 'text-red-800', chart: '#7f1d1d' }
+      };
+      return map[cluster];
+    }
+    if (totalK === 5) {
+      const map = {
+        1: { label: 'Sangat Aman', badge: 'badge-1', text: 'text-green-600', chart: '#10b981' },
+        2: { label: 'Rendah', badge: 'badge-2', text: 'text-yellow-600', chart: '#ffca37' },
+        3: { label: 'Sedang', badge: 'badge-3', text: 'text-red-600', chart: '#ef4444' },
+        4: { label: 'Tinggi', badge: 'badge-4', text: 'text-orange-600', chart: '#ff823e' },
+        5: { label: 'Sangat Tinggi', badge: 'badge-5', text: 'text-red-800', chart: '#7f1d1d' }
+      };
+      return map[cluster];
+    }
+    return { label: `Cluster ${cluster ?? '-'}`, badge: 'badge-1', text: 'text-slate-600', chart: '#64748b' };
+  }  
+
+  // HITUNG IMT OTOMATIS
+  const heightInput = document.getElementById('height');
+  const weightInput = document.getElementById('weight');
+  const bmiDisplay = document.getElementById('bmi_display');
+
+  function calculateBMI() {
+    const h = parseFloat(heightInput.value);
+    const w = parseFloat(weightInput.value);
+    if (h && w) {
+      const bmi = w / ((h / 100) ** 2);
+      bmiDisplay.value = bmi.toFixed(1);
+    } else bmiDisplay.value = '';
+  }
+
+  heightInput.addEventListener('input', calculateBMI);
+  weightInput.addEventListener('input', calculateBMI);
+
+  // RENDER FILTER CLUSTER SECARA DINAMIS
+  function renderClusterFilter() {
+    const select = document.getElementById('filterCluster');
+    select.innerHTML = `<option value="all">Semua Cluster</option>`;
+    for (let i = 1; i <= currentK; i++) {
+      select.innerHTML += `<option value="${i}">${getClusterInfo(i, currentK).label}</option>`;
+    }
+  }
+
+  // ESCAPE HTML UNTUK KEAMANAN XSS
+  function escapeHtml(str = '') {
+    return String(str).replace(/[&<>]/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;' })[m]);
+  }
+
+  // ================= RENDER DATABASE TABEL PASIEN (KEMBARAN ADMIN.HTML) =================
+  function renderTable() {
+    const search = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+    const filter = document.getElementById('filterCluster').value;
+    const tbody = document.getElementById('patientsTableBody');
+    const noMsg = document.getElementById('noDataMessage');
+
+    let filtered = allPatients.filter(p =>
+      (filter === 'all' || p.cluster == filter) &&
+      (p.name || '').toLowerCase().includes(search)
+    );
+
+    if (!filtered.length) {
+      tbody.innerHTML = '';
+      noMsg.classList.remove('hidden');
+      return;
+    }
+    noMsg.classList.add('hidden');
+
+    tbody.innerHTML = filtered.map(p => `
+      <tr class="hover:bg-slate-50 transition">
+        <td class="px-6 py-4">
+           <div class="font-bold text-slate-800">${escapeHtml(p.name)}</div>
+        </td>
+        <td class="px-4 py-4">
+          <div class="text-[10px] flex flex-wrap gap-2">
+            <span class="bg-blue-50 text-blue-600 px-2 py-0.5 rounded">Usia: ${p.age} Thn</span>
+            <span class="bg-cyan-50 text-cyan-600 px-2 py-0.5 rounded">TB: ${p.height ?? '-'} cm</span>
+            <span class="bg-pink-50 text-pink-600 px-2 py-0.5 rounded">BB: ${p.weight ?? '-'} kg</span>
+            <span class="bg-teal-50 text-teal-600 px-2 py-0.5 rounded">IMT: ${p.bmi ? Number(p.bmi).toFixed(1) : '-'}</span>
+            <span class="bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded">Puasa: ${p.fasting_glucose}</span>
+            <span class="bg-purple-50 text-purple-600 px-2 py-0.5 rounded">1 Jam: ${p.glucose_1h ?? '-'}</span>
+          </div>
+        </td>
+        <td class="px-4 py-4">
+          <span class="cluster-badge ${getClusterInfo(p.cluster, currentK).badge}">
+            ${getClusterInfo(p.cluster, currentK).label}
+          </span>           
+        </td>
+        <td class="px-4 py-4 text-xs leading-relaxed ${getClusterInfo(p.cluster, currentK).text}">
+          ${escapeHtml(p.recommendation || '-')}
+        </td>
+        <td class="px-4 py-4 text-xs text-slate-400">
+          ${new Date(p.created_at).toLocaleDateString('id-ID')}
+        </td>
+        <td class="px-4 py-4">
+          <div class="flex items-center justify-center gap-2">
+            <button
+              onclick="editPatient(${p.id})"
+              class="group flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-all duration-200 shadow-sm hover:shadow"
+            >
+              <i class="fas fa-pen text-amber-600 text-xs group-hover:scale-110 transition"></i>
+              <span class="text-xs font-bold text-amber-700">Edit</span>
+            </button>
+            <button
+              onclick="deletePatient(${p.id})"
+              class="group flex items-center gap-2 px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 transition-all duration-200 shadow-sm hover:shadow"
+            >
+              <i class="fas fa-trash text-red-600 text-xs group-hover:scale-110 transition"></i>
+              <span class="text-xs font-bold text-red-700">Hapus</span>
+            </button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  // LOAD FORM UNTUK EDIT PASIEN
+  function editPatient(id) {
+    const patient = allPatients.find(p => p.id === id);
+    if (!patient) return;
+
+    editId = id;
+    document.getElementById('name').value = patient.name;
+    document.getElementById('age').value = patient.age;
+    document.getElementById('gestational_weeks').value = patient.gestational_weeks;
+    document.getElementById('fasting_glucose').value = patient.fasting_glucose;
+    document.getElementById('glucose_1h').value = patient.glucose_1h;
+    document.getElementById('family_history').value = patient.family_history;
+    document.getElementById('bmi_display').value = patient.bmi;
+    document.getElementById('height').value = patient.height || '';
+    document.getElementById('weight').value = patient.weight || '';
+
+    calculateBMI();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // DELETE DATA PASIEN
+  async function deletePatient(id) {
+    if (!confirm("Hapus data pasien ini?")) return;
+    try {
+      const res = await fetch(`/api/patients/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        alert("Data berhasil dihapus");
+        await fetch('/api/retrain', { method: 'POST' });
+        await loadPatients();
+        await loadCentroids();
+      } else {
+        alert("Gagal menghapus data");
+      }
+    } catch { alert("Koneksi server gagal"); }
+  }
+
+  // ================= SCATTER PLOT CHART =================
+  function renderScatterPlot() {
+    if (!allPatients.length) return;
+
+    const datasets = [];
+    for (let i = 1; i <= currentK; i++) {
+      datasets.push({
+        label: getClusterInfo(i, currentK).label,
+        data: [],
+        backgroundColor: getClusterInfo(i, currentK).chart,
+        pointRadius: 7
+      });
+    }
+
+    allPatients.forEach(p => {
+      const idx = Number(p.cluster) - 1;
+      if (idx >= 0 && datasets[idx]) {
+        datasets[idx].data.push({ x: p.age, y: p.fasting_glucose });
+      }
+    });
+
+    if (scatterChart) scatterChart.destroy();
+    scatterChart = new Chart(document.getElementById('scatterChart'), {
+      type: 'scatter',
+      data: { datasets },
+      options: {
+        maintainAspectRatio: false,
+        scales: {
+          x: { title: { display: true, text: 'Usia (Tahun)' } },
+          y: { title: { display: true, text: 'Gula Darah Puasa (mg/dL)' } }
+        }
+      }
+    });
+  }
+
+  // ================= CLUSTER CARDS COUNTER =================
+  async function renderClusterCards() {
+    try {
+      const container = document.getElementById('clusterCards');
+      const colors = [
+        { border: 'border-l-green-500', icon: 'fa-check-circle', iconColor: 'text-green-200', title: 'Cluster 1' },
+        { border: 'border-l-yellow-500', icon: 'fa-info-circle', iconColor: 'text-yellow-200', title: 'Cluster 2' },
+        { border: 'border-l-red-500', icon: 'fa-exclamation-triangle', iconColor: 'text-red-200', title: 'Cluster 3' },
+        { border: 'border-l-orange-500', icon: 'fa-layer-group', iconColor: 'text-orange-200', title: 'Cluster 4' },
+        { border: 'border-l-red-800', icon: 'fa-star', iconColor: 'text-red-800', title: 'Cluster 5' }
+      ];
+
+      container.innerHTML = '';
+      for (let i = 1; i <= currentK; i++) {
+        const count = allPatients.filter(p => Number(p.cluster) === i).length;
+        const style = colors[i - 1] || { border: 'border-l-slate-500', icon: 'fa-circle', iconColor: 'text-slate-200', title: `Cluster ${i}` };
+        const clusterInfo = getClusterInfo(i, currentK);
+
+        container.innerHTML += `
+          <div class="glass-card p-6 rounded-[2rem] border-l-8 ${style.border}">
+            <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">${style.title}</p>
+            <p class="text-sm font-semibold mt-1 ${clusterInfo.text}">${clusterInfo.label}</p>
+            <div class="flex items-end justify-between mt-2">
+              <h3 class="text-4xl font-black text-slate-800">${count}</h3>
+              <i class="fas ${style.icon} ${style.iconColor} text-3xl"></i>
+            </div>
+          </div>`;
+      }
+    } catch (err) { console.error(err); }
+  }
+
+  // ================= LOAD CENTROIDS CHARTS =================
+  async function loadCentroids() {
+    try {
+      const res = await fetch('/api/centroids');
+      const centroids = await res.json();
+      if (!centroids?.length) return;
+
+      const labels = [];
+      const ageData = [];
+      const bmiData = [];
+      const glucoseData = [];
+
+      for (let i = 1; i <= currentK; i++) {
+        labels.push(getClusterInfo(i, currentK).label);
+        const c = centroids.find(x => Number(x.cluster_id) === i);
+        ageData.push(c?.centroid_denorm?.age || 0);
+        bmiData.push(c?.centroid_denorm?.bmi || 0);
+        glucoseData.push(c?.centroid_denorm?.fasting_glucose || 0);
+      }
+
+      if (centroidChart1) centroidChart1.destroy();
+      centroidChart1 = new Chart(document.getElementById('centroidChart1'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Usia', data: ageData, backgroundColor: '#3b82f6' },
+            { label: 'IMT', data: bmiData, backgroundColor: '#60a5fa' }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      if (centroidChart2) centroidChart2.destroy();
+      centroidChart2 = new Chart(document.getElementById('centroidChart2'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Gula Puasa', data: glucoseData, backgroundColor: '#10b981' }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    } catch (err) { console.error(err); }
+  }
+
+  // MASTER LOAD PATIENTS
+  async function loadPatients() {
+    try {
+      const configRes = await fetch('/api/kmeans-config');
+      const config = await configRes.json();
+      currentK = config.k;
+
+      const patients = await fetchJSON('/api/patients');
+      allPatients = patients.map(p => ({ ...p, cluster: Number(p.cluster) }));
+
+      await renderClusterCards();
+      renderClusterFilter();
+      renderTable();
+      renderScatterPlot();
+    } catch (err) { console.error(err); }
+  }
+
+  // ================= FORM SUBMISSION (SAVE / UPDATE) =================
+  document.getElementById('patientForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const payload = {
+      name: document.getElementById('name').value,
+      age: parseInt(document.getElementById('age').value),
+      height: parseFloat(document.getElementById('height').value),
+      weight: parseFloat(document.getElementById('weight').value),
+      bmi: parseFloat(document.getElementById('bmi_display').value),
+      gestational_weeks: parseInt(document.getElementById('gestational_weeks').value),
+      family_history: parseInt(document.getElementById('family_history').value),
+      fasting_glucose: parseFloat(document.getElementById('fasting_glucose').value),
+      glucose_1h: parseFloat(document.getElementById('glucose_1h').value)
+    };
+
+    try {
+      const url = editId ? `/api/patients/${editId}` : '/api/patients';
+      const method = editId ? 'PUT' : 'POST';
+
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (res.ok) {
+        await fetch('/api/retrain', { method: 'POST' });
+        alert("Analisis Berhasil Disimpan!");
+        document.getElementById('patientForm').reset();
+        editId = null;
+        bmiDisplay.value = '';
+        await loadPatients();
+        await loadCentroids();
+      } else alert("Gagal menyimpan data");
+    } catch { alert("Koneksi server gagal"); }
+  });
+
+  // MANUAL RETRAIN BUTTON
+  document.getElementById('retrainBtn').addEventListener('click', async () => {
+    try {
+      const res = await fetch('/api/retrain', { method: 'POST' });
+      if (res.ok) {
+        alert("Model berhasil di-retrain!");
+        await loadPatients();
+        await loadCentroids();
+      } else alert("Gagal retrain model");
+    } catch { alert("Error koneksi"); }
+  });
+
+  document.getElementById('searchInput').addEventListener('input', renderTable);
+  document.getElementById('filterCluster').addEventListener('change', renderTable);
+
+  // INITIALIZATION
+  checkSessionAndRedirect().then(() => {
+    loadPatients();
+    loadCentroids();
+  });
+
+  window.addEventListener("pageshow", function (event) {
+    if (event.persisted) { window.location.reload(); }
+  });
+</script>
+</body>
+</html>
